@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { SECTION_CATALOG } from "@/lib/section-catalog";
 import { makeSection, templatePresets, type LandingTemplateId } from "@/lib/defaults";
 import { PageRenderer } from "@/components/page-builder/page-renderer";
+import { Modal } from "@/components/ui/modal";
 import type { BuilderSection, LandingTheme } from "@/types";
 
 type EventData = { id: string; name: string; slug: string; description: string; category: string; startDate: string; endDate: string; startTime: string; endTime: string; timezone: string; eventType: "offline"|"online"; venue: string; onlineUrl: string; banner: string; organizer: {name:string;email:string;phone:string}; status: string };
@@ -27,6 +28,7 @@ export default function BuilderPage() {
   const [saving, setSaving] = useState(false);
   const [template, setTemplate] = useState<LandingTemplateId>("default");
   const [dragId, setDragId] = useState<string | null>(null);
+  const [pendingTemplate, setPendingTemplate] = useState<LandingTemplateId | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -94,11 +96,24 @@ export default function BuilderPage() {
   function applyTemplate(next: LandingTemplateId) {
     const preset = templatePresets(event?.name || "Your Event")[next];
     if (!preset) return;
-    if (sections.length > 0 && !confirm("Apply template? This will replace current sections and theme.")) return;
+    if (sections.length > 0) {
+      setPendingTemplate(next);
+      return;
+    }
     setTemplate(next);
     setTheme(preset.theme);
     setSections(preset.sections);
     setSelectedId(preset.sections[0]?.id || null);
+  }
+  function confirmApplyTemplate() {
+    if (!pendingTemplate) return;
+    const preset = templatePresets(event?.name || "Your Event")[pendingTemplate];
+    if (!preset) { setPendingTemplate(null); return; }
+    setTemplate(pendingTemplate);
+    setTheme(preset.theme);
+    setSections(preset.sections);
+    setSelectedId(preset.sections[0]?.id || null);
+    setPendingTemplate(null);
   }
   function updateData(key: string, value: unknown) {
     if (!selected) return;
@@ -132,6 +147,14 @@ export default function BuilderPage() {
           <Button onClick={save} loading={saving}><Save className="h-4 w-4" />Save page</Button>
         </div>
       </div>
+
+      <Modal open={!!pendingTemplate} onClose={() => setPendingTemplate(null)} title="Apply template?">
+        <p className="text-sm text-slate-600">This will replace your current sections and theme. Your event details won&apos;t change.</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="outline" onClick={() => setPendingTemplate(null)}>Cancel</Button>
+          <Button onClick={confirmApplyTemplate}>Apply template</Button>
+        </div>
+      </Modal>
 
       <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_340px]">
         {/* Left */}

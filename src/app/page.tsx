@@ -11,6 +11,7 @@ export default function Home() {
             Evently
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/admin/login" className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">Admin panel</Link>
             <Link href="/login" className="text-sm font-medium text-slate-600 hover:text-slate-900">Log in</Link>
             <Link href="/register" className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800">Get started</Link>
           </div>
